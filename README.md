@@ -114,9 +114,10 @@ func main() {
 #### File header
 
 The prefix length depends on the format. The tar matcher checks the `ustar`
-signature within the first 262 bytes, but Office documents may need more bytes
-to distinguish them from ordinary ZIP archives. ISO 9660 needs at least
-32,774 bytes.
+signature within the first 262 bytes. Legacy V7 tar archives lack this signature,
+so the matcher needs all 512 bytes of the header to verify its checksum. Office
+documents may need more bytes to distinguish them from ordinary ZIP archives.
+ISO 9660 needs at least 32,774 bytes.
 
 `MatchFile` and `MatchReader` read at most 8 KiB. If the matcher needs more,
 read a larger prefix and pass it directly to `Match`.
