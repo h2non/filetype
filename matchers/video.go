@@ -11,6 +11,7 @@ var (
 	TypeAvi  = newType("avi", "video/x-msvideo")
 	TypeWmv  = newType("wmv", "video/x-ms-wmv")
 	TypeMpeg = newType("mpg", "video/mpeg")
+	TypeTs   = newType("ts", "video/mp2t")
 	TypeFlv  = newType("flv", "video/x-flv")
 	Type3gp  = newType("3gp", "video/3gpp")
 )
@@ -24,6 +25,7 @@ var Video = Map{
 	TypeAvi:  Avi,
 	TypeWmv:  Wmv,
 	TypeMpeg: Mpeg,
+	TypeTs:   Ts,
 	TypeFlv:  Flv,
 	Type3gp:  Match3gp,
 }
@@ -83,6 +85,13 @@ func Mpeg(buf []byte) bool {
 		buf[0] == 0x0 && buf[1] == 0x0 &&
 		buf[2] == 0x1 && buf[3] >= 0xb0 &&
 		buf[3] <= 0xbf
+}
+
+func Ts(buf []byte) bool {
+	const packetSize = 188
+	return len(buf) >= packetSize+4 &&
+		buf[0] == 0x47 && buf[3]&0x30 != 0 &&
+		buf[packetSize] == 0x47 && buf[packetSize+3]&0x30 != 0
 }
 
 func Flv(buf []byte) bool {
