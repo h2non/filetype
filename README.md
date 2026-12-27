@@ -14,7 +14,7 @@ For SVG file type checking, see [go-is-svg](https://github.com/h2non/go-is-svg) 
 - [Pluggable](#add-additional-file-type-matchers): add custom new types and matchers
 - Simple and semantic API
 - [Blazing fast](#benchmarks), even processing large files
-- Only first 262 bytes representing the max file header is required, so you can just [pass a slice](#file-header)
+- Can inspect a [file prefix](#file-header) without reading the entire file
 - Dependency free (just Go code, no C compilation needed)
 - Cross-platform file recognition
 
@@ -113,29 +113,31 @@ func main() {
 
 #### File header
 
+The prefix length depends on the format. The tar matcher checks the `ustar`
+signature within the first 262 bytes, but Office documents may need more bytes
+to distinguish them from ordinary ZIP archives. ISO 9660 needs at least
+32,774 bytes.
+
+`MatchFile` and `MatchReader` read at most 8 KiB. If the matcher needs more,
+read a larger prefix and pass it directly to `Match`.
+
 ```go
 package main
 
 import (
   "fmt"
-  "os"
+  "log"
 
   "github.com/h2non/filetype"
 )
 
 func main() {
-  // Open a file descriptor
-  file, _ := os.Open("movie.mp4")
-
-  // We only have to pass the file header = first 261 bytes
-  head := make([]byte, 261)
-  file.Read(head)
-
-  if filetype.IsImage(head) {
-    fmt.Println("File is an image")
-  } else {
-    fmt.Println("Not an image")
+  kind, err := filetype.MatchFile("movie.mp4")
+  if err != nil {
+    log.Fatal(err)
   }
+
+  fmt.Println(kind.MIME.Value)
 }
 ```
 
