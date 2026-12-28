@@ -75,6 +75,8 @@ func Gif(buf []byte) bool {
 
 func Webp(buf []byte) bool {
 	return len(buf) > 11 &&
+		buf[0] == 0x52 && buf[1] == 0x49 &&
+		buf[2] == 0x46 && buf[3] == 0x46 &&
 		buf[8] == 0x57 && buf[9] == 0x45 &&
 		buf[10] == 0x42 && buf[11] == 0x50
 }
