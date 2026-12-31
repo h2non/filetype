@@ -255,3 +255,15 @@ func BenchmarkMatchExr(b *testing.B) {
 		Match(exrBuffer)
 	}
 }
+
+func TestMatchWoffFlavors(t *testing.T) {
+	for _, ext := range []string{"woff", "woff2"} {
+		signature := map[string]string{"woff": "wOFF", "woff2": "wOF2"}[ext]
+		for _, flavor := range []string{"\x00\x01\x00\x00", "OTTO"} {
+			kind, err := Match([]byte(signature + flavor + "\x00\x00"))
+			if err != nil || kind.Extension != ext {
+				t.Errorf("%s with flavor %q: got %q, %v", ext, flavor, kind.Extension, err)
+			}
+		}
+	}
+}

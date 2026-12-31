@@ -15,19 +15,15 @@ var Font = Map{
 }
 
 func Woff(buf []byte) bool {
-	return len(buf) > 7 &&
-		buf[0] == 0x77 && buf[1] == 0x4F &&
-		buf[2] == 0x46 && buf[3] == 0x46 &&
-		buf[4] == 0x00 && buf[5] == 0x01 &&
-		buf[6] == 0x00 && buf[7] == 0x00
+	// only the signature: the next four bytes say which kind of font is
+	// inside, and that is "OTTO" for OpenType fonts with CFF outlines
+	return compareBytes(buf, []byte("wOFF"), 0)
 }
 
 func Woff2(buf []byte) bool {
-	return len(buf) > 7 &&
-		buf[0] == 0x77 && buf[1] == 0x4F &&
-		buf[2] == 0x46 && buf[3] == 0x32 &&
-		buf[4] == 0x00 && buf[5] == 0x01 &&
-		buf[6] == 0x00 && buf[7] == 0x00
+	// only the signature: the next four bytes say which kind of font is
+	// inside, and that is "OTTO" for OpenType fonts with CFF outlines
+	return compareBytes(buf, []byte("wOF2"), 0)
 }
 
 func Ttf(buf []byte) bool {
